@@ -1,0 +1,21 @@
+name: Masterclass site validation
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feat/masterclass-dec04]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check server.js
+      - run: |
+          test -s assets/masterclass.jpg
+          test -s agendar/index.html
+          node -e "const s=require('fs').readFileSync('masterclass/index.html','utf8'); for(const x of ['name','phone','email','state','instagram','marketing']) if(!s.includes('name='+String.fromCharCode(34)+x+String.fromCharCode(34))) throw Error(x); for(const m of s.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)) new Function(m[1]);"
