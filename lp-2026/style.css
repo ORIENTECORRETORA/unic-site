@@ -195,3 +195,6 @@
 .binary-manifesto .is-decoded .decode-letter{transform:translateY(0);opacity:1;}
 .binary-manifesto h1.decoded .decode-window{visibility:hidden;}
 @media(prefers-reduced-motion:reduce){.binary-manifesto .decode-reel{animation:none}.binary-manifesto .decode-letter,.binary-manifesto .decode-window{transition:none}}
+
+.recommendations-one{grid-template-columns:minmax(0,1fr);max-width:640px;margin-inline:auto}
+.recommendations-two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:780px;margin-inline:auto}

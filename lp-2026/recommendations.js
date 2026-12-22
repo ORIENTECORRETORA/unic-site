@@ -81,8 +81,8 @@ const UNICRecommendation = (() => {
    ['Gerir a clínica com menos tempo de tela','Respostas rápidas e controle diário']
   ]}
  ];
- // Cada dor tem quatro objetivos próprios. Cada objetivo define duas funcionalidades diretamente
- // relacionadas, apoios específicos e, quando pertinente, o primeiro recorte de Inteligência.
+ // Cada dor tem quatro objetivos próprios, com metadados para a exploração demonstrativa.
+ // A seleção comercial e seus textos estão exclusivamente na matriz directGoals/directAll.
  // Os quatro rótulos de cada objetivo correspondem às quatro fases da clínica.
  const objective=(names,icon,core,support,extra={})=>({names,icon,core,support,...extra});
  const objectives=[
@@ -151,18 +151,6 @@ const UNICRecommendation = (() => {
   return {t:branch.prompt,options:[...branch.choices.map((o,id)=>({id,name:o.names[s],note:'',icon:o.icon})),{id:branch.choices.length,name:'Todas as opções acima',note:'Quero soluções para todas essas necessidades.',icon:'✧',all:true}]};
  }
  function answerLabels(answers=[]){return answers.map((id,step)=>question(step,answers).options.find(o=>o.id===id)?.name).filter(Boolean)}
- const specialBenefits={
-  0:{analise:'Clique em Análise Inteligente e aprove o follow-up, a próxima tarefa e a mudança de etapa no funil, sem preencher tudo manualmente.',whatsapp:'Atenda pelo WhatsApp e deixe a UNIC criar o contato e a oportunidade automaticamente.',followup:'O nome do paciente fica vermelho no WhatsApp quando seu follow-up está desatualizado.'},
-  1:{whatsapp:'Quando o paciente chama, a UNIC cria o contato e a oportunidade no funil automaticamente.',automacao:'Programe mensagens e ações automáticas, como o retorno combinado com o paciente.'},
-  2:{followup:'Veja pelo nome em vermelho no WhatsApp quais pacientes precisam de atualização do follow-up.',funil:'Visualize cada oportunidade, sua etapa e as prioridades de retorno.',inteligencia:'Entenda conversão, comportamento da equipe e motivos de perda.'},
-  3:{diario:'Receba um relatório diário dos indicadores no seu WhatsApp, sem abrir o sistema.',anatomia:'Pergunte sobre os resultados da clínica e receba respostas sem abrir vários relatórios.',gestao:'Acompanhe vendas, históricos e desempenho por profissional.'},
-  4:{inteligencia:'Identifique o perfil comprador, distribuição geográfica e canais que geram vendas.',anatomia:'Faça perguntas sobre os resultados dos canais de aquisição.',gestao:'Acompanhe a evolução das vendas e conversões.'},
-  5:{inteligencia:'Compare preços ofertados e fechados, descontos e conversão com seus dados.',propostas:'Padronize a apresentação e os valores das propostas.'},
-  6:{funil:'Organize as etapas comerciais, pré e pós-procedimento, e visualize as pendências.',tarefas:'Defina responsáveis e prazos para as atividades de cada etapa.',automacao:'Organize ações recorrentes vinculadas à jornada do paciente.'},
-  7:{campanhas:'Segmente pacientes e prepare ações de relacionamento e reativação.',funil:'Acompanhe retornos e a continuidade do relacionamento no pós-procedimento.',inteligencia:'Entenda a recorrência comercial e os perfis de quem retorna.',automacao:'Programe ações de comunicação conforme os fluxos configurados.'},
-  8:{anatomia:'Pergunte sobre seus indicadores sem precisar navegar por relatórios.',diario:'Receba um relatório diário dos indicadores no WhatsApp.',analise:'A UNIC prepara o follow-up, a próxima tarefa e a movimentação no funil a partir da conversa; sua equipe revisa e aprova.'}
- };
-
  const goalTitles=[
   ['Reduza o preenchimento manual do CRM.','Identifique os acompanhamentos pendentes.','Organize as responsabilidades da equipe.','Tenha as negociações sob controle.'],
   ['Cadastre pacientes direto do WhatsApp.','Automatize as mensagens de retorno.','Transforme conversas em registros e tarefas.','Acompanhe os retornos no WhatsApp.'],
@@ -174,72 +162,117 @@ const UNICRecommendation = (() => {
   ['Entenda a recorrência dos pacientes.','Retome oportunidades que ficaram paradas.','Programe os retornos de seus pacientes.','Crie campanhas para sua base de pacientes.'],
   ['Obtenha respostas sem abrir relatórios.','Receba seus indicadores pelo WhatsApp.','Atualize o CRM com menos trabalho manual.','Automatize as rotinas repetitivas.']
  ];
- const rank=(a,id)=>{const i=a.indexOf(id);return i<0?0:1-i/Math.max(1,a.length-1)};
  const intelDefault=[1,2,3,4,6,7,5],askDefault=[2,0,1,3,4,5];
- // Modo completo: reúne as funcionalidades essenciais de cada um dos quatro objetivos,
- // sem duplicar telas nem cortar uma solução necessária para manter um número artificial de cartões.
+ // Modo completo: reúne soluções que cobrem os objetivos sem repetir argumentos.
  const allTitles=[
   'Sua equipe pode trabalhar com menos esforço manual.',
   'Conecte e automatize toda a rotina de atendimento.',
   'Acompanhe cada oportunidade, do contato à venda.',
   'Tenha uma visão completa da gestão comercial.',
-  'Da aquisição de pacientes à conversão em vendas.',
+  'Direcione seu marketing e transforme interesse em consultas.',
   'Precifique e acompanhe seus resultados comerciais.',
   'Organize toda a jornada do paciente.',
   'Mantenha o relacionamento com seus pacientes.',
   'Liberte seu tempo das rotinas manuais.'
  ];
- const allBenefits=[
-  {analise:'Prepare e aprove follow-ups, tarefas e mudanças de etapa a partir da conversa.',whatsapp:'Cadastre contatos e oportunidades automaticamente pelo WhatsApp.',followup:'Veja pelo nome em vermelho quais pacientes precisam de atualização.',tarefas:'Defina responsáveis e prazos e acompanhe as pendências.',funil:'Visualize a etapa de cada negociação e as prioridades de retorno.'},
-  {whatsapp:'Crie automaticamente o cadastro e a oportunidade a partir do primeiro contato.',funil:'Acompanhe as etapas de cada atendimento e negociação.',automacao:'Programe mensagens de retorno, lembretes e outras rotinas.',analise:'Transforme conversas em follow-ups, tarefas e sugestões de atualização.',followup:'Identifique os acompanhamentos desatualizados no WhatsApp.'},
-  {followup:'Identifique retornos desatualizados sem sair do WhatsApp.',analise:'Prepare o follow-up e a próxima tarefa sem preencher tudo manualmente.',inteligencia:'Compare conversões e motivos de perda para identificar pontos de melhoria.',gestao:'Acompanhe vendas, conversão e desempenho por profissional.',anatomia:'Pergunte sobre vendas e perdas e receba respostas baseadas nos dados.',funil:'Saiba qual é a etapa de cada negociação e onde é necessário atuar.'},
-  {gestao:'Acompanhe vendas, conversão, históricos e desempenho por profissional.',relatorios:'Consulte resultados detalhados por período e profissional.',diario:'Receba os indicadores da clínica diariamente no WhatsApp.',anatomia:'Pergunte sobre os dados sem precisar abrir vários relatórios.',metas:'Defina metas comerciais e acompanhe os resultados realizados.'},
-  {inteligencia:'Compare o perfil dos compradores, as regiões, os canais de aquisição e a conversão para orientar seu marketing.',whatsapp:'Crie o cadastro e a oportunidade quando um novo paciente entra em contato.',followup:'Identifique os contatos vindos do marketing que precisam de acompanhamento.',gestao:'Acompanhe a evolução das oportunidades, vendas e conversão.',anatomia:'Pergunte sobre os resultados da aquisição e os dados dos pacientes.',relatorios:'Consulte os resultados comerciais por período e profissional.'},
-  {inteligencia:'Compare preços ofertados e fechados, descontos, conversão e motivos de perda.',propostas:'Padronize valores e condições das propostas apresentadas aos pacientes.',anatomia:'Pergunte sobre preços, vendas e objeções com base no histórico.',gestao:'Acompanhe vendas, conversão e desempenho comercial.'},
-  {funil:'Organize o pré e o pós-procedimento e visualize a etapa e as pendências de cada paciente.',tarefas:'Defina responsáveis e prazos para as atividades da jornada.',automacao:'Programe mensagens e lembretes antes e depois do procedimento.',followup:'Veja quais pacientes precisam de atualização no WhatsApp.',whatsapp:'Acompanhe as conversas e os contatos de cada paciente.'},
-  {inteligencia:'Analise a recorrência e os perfis de quem volta a comprar.',funil:'Acompanhe retornos e etapas do relacionamento com cada paciente.',campanhas:'Segmente sua base e prepare campanhas de retorno e reativação.',followup:'Identifique oportunidades com acompanhamento desatualizado.',automacao:'Programe ações e mensagens de retorno conforme as configurações.'},
-  {anatomia:'Faça perguntas aos dados e receba respostas sem abrir vários relatórios.',gestao:'Veja os principais resultados da clínica em um só lugar.',diario:'Receba o relatório diário de indicadores no WhatsApp.',analise:'Prepare follow-ups, tarefas e atualizações a partir da conversa.',whatsapp:'Crie contatos e oportunidades automaticamente.',automacao:'Programe rotinas e mensagens automáticas.',tarefas:'Organize prazos e responsabilidades sem depender da memória da equipe.'}
+ // Cada cartão tem um vínculo comercial explícito com o objetivo marcado.
+ // Não preencher vagas com funcionalidades que não solucionam a necessidade.
+ const directGoals=[
+  [
+   {analise:'Sua equipe atende o paciente e, em um clique, prepara o follow-up, a próxima tarefa e a mudança de etapa para aprovação.',whatsapp:'O cadastro e a oportunidade nascem da conversa. A equipe não precisa registrá-los manualmente.'},
+   {followup:'O nome em vermelho no próprio WhatsApp mostra quais atendimentos precisam atualizar o follow-up.',analise:'Atualize os acompanhamentos desatualizados com a análise da conversa, sem redigitar as informações.'},
+   {tarefas:'Defina quem executa cada atividade e o prazo para concluí-la, sem depender de cobranças individuais.',funil:'Visualize as pendências de cada oportunidade para orientar a distribuição do trabalho.'},
+   {funil:'Mostre à equipe a etapa de cada negociação e configure cores para destacar as oportunidades que exigem atenção.',followup:'Identifique no WhatsApp os contatos que precisam de atualização, sem procurar pendências em outra tela.',analise:'A equipe atualiza o acompanhamento e a etapa com a análise da conversa e a aprovação das sugestões.'}
+  ],
+  [
+   {whatsapp:'Quando o paciente chama no WhatsApp, a UNIC cria automaticamente o contato e a oportunidade. Ninguém precisa cadastrar os dois à mão.'},
+   {automacao:'Programe mensagens para retornos e lembretes nos momentos definidos pela clínica, sem depender da memória do atendente.'},
+   {analise:'A partir da conversa, prepare o registro do atendimento, a próxima tarefa e a mudança de etapa para aprovação.',automacao:'Programe a retomada do contato de acordo com o fluxo configurado, para dar continuidade ao atendimento.'},
+   {followup:'Veja no próprio WhatsApp, pelo nome em vermelho, quais negociações tiveram novas conversas e estão com o acompanhamento desatualizado.',automacao:'Programe os retornos combinados para dar continuidade ao atendimento na data certa.',analise:'Prepare o próximo acompanhamento a partir da conversa e aprove a tarefa sugerida.'}
+  ],
+  [
+   {followup:'Identifique os acompanhamentos desatualizados no próprio WhatsApp e priorize as conversas que exigem atenção.',analise:'Prepare a próxima tarefa de retorno a partir do atendimento com um clique e aprove as sugestões.',automacao:'Programe a retomada do contato para não depender da memória da equipe.'},
+   {funil:'Acompanhe os contatos que ainda não avançaram para consulta ou venda e descubra em quais etapas é necessário atuar.',inteligencia:'Compare a conversão e os motivos de perda para identificar o que precisa mudar na negociação.',automacao:'Programe a retomada dos contatos interessados que ainda não fecharam, conforme as regras da clínica.'},
+   {inteligencia:'Compare os motivos de perda registrados, como preço, agenda ou falta de retorno. Assim, você sabe quais obstáculos trabalhar.',anatomia:'Pergunte quais motivos de perda se repetem e receba uma análise gerencial baseada nos dados registrados.'},
+   {funil:'Visualize cada negociação na etapa em que se encontra e destaque por cores as prioridades de atendimento.',analise:'A UNIC sugere a próxima etapa a partir da conversa; sua equipe aprova a movimentação sem preencher o funil manualmente.'}
+  ],
+  [
+   {gestao:'Acompanhe diariamente vendas, conversão e desempenho por profissional para identificar quem está entregando os resultados esperados.',relatorios:'Consulte resultados por período e profissional para investigar diferenças de desempenho e orientar o time.'},
+   {diario:'Receba os principais indicadores comerciais diariamente no WhatsApp, sem abrir o sistema nem procurar relatórios.'},
+   {anatomia:'Faça uma pergunta sobre os dados da clínica e receba uma resposta gerencial objetiva, sem precisar interpretar vários relatórios.'},
+   {metas:'Defina metas de consultas e vendas e acompanhe quanto ainda precisa realizar para alcançá-las.',gestao:'Veja a evolução das vendas e o desempenho dos profissionais para agir antes que o período termine.'}
+  ],
+  [
+   {inteligencia:'Identifique as idades e os perfis de quem realmente compra para produzir conteúdo e direcionar o marketing ao público com maior potencial.',campanhas:'Use os perfis identificados para planejar campanhas de relacionamento e retomada de contatos da sua base.'},
+   {inteligencia:'Cruze os endereços dos pacientes com as vendas e a conversão para identificar regiões prioritárias para suas campanhas e o tráfego pago.'},
+   {inteligencia:'Compare os canais de aquisição pelas oportunidades e vendas que geram, não apenas pelo volume de contatos, para direcionar melhor o investimento em marketing.'},
+   {whatsapp:'Cada novo contato vindo do marketing pode virar automaticamente uma oportunidade, sem depender de cadastro manual.',automacao:'Programe a próxima mensagem para quem demonstrou interesse, mas ainda não agendou, de acordo com as regras da clínica.',campanhas:'Crie ações para grupos de contatos já cadastrados e retome o interesse de quem ainda não avançou para a consulta.'}
+  ],
+  [
+   {inteligencia:'Compare valores ofertados, valores fechados e conversão para avaliar se seus preços estão funcionando comercialmente.',propostas:'Crie propostas padronizadas para estabelecer uma referência de valores e condições nas primeiras negociações.'},
+   {inteligencia:'Veja quantas vendas são perdidas por preço e compare os valores praticados com as conversões para decidir se precisa rever preço ou valor percebido.',anatomia:'Pergunte sobre as objeções de preço e receba uma análise do histórico comercial para orientar suas decisões.'},
+   {propostas:'Apresente serviços, valores e condições de forma padronizada para evitar diferenças na comunicação de preços entre profissionais.'},
+   {inteligencia:'Compare preços oferecidos, valores fechados, descontos e conversão para saber como as condições comerciais se relacionam com os resultados.',propostas:'Padronize as condições apresentadas para manter consistência entre as ofertas comerciais.'}
+  ],
+  [
+   {funil:'Organize as etapas do pré-procedimento e veja quais pacientes ainda têm pendências antes da data prevista.',tarefas:'Atribua responsáveis e prazos para as atividades de preparo de cada paciente.',automacao:'Programe lembretes de acordo com as rotinas de preparo configuradas pela clínica.'},
+   {funil:'Acompanhe a evolução de cada paciente no funil de pós-procedimento e identifique os retornos previstos.',automacao:'Programe mensagens de acompanhamento nas datas definidas pela clínica.',tarefas:'Distribua as atividades de pós-procedimento e acompanhe o que ainda precisa ser concluído.'},
+   {tarefas:'Defina responsável e prazo para cada atividade da jornada e identifique pendências e atrasos.',funil:'Visualize em qual etapa do pré ou pós-procedimento cada paciente está para priorizar as atividades.'},
+   {automacao:'Programe mensagens e lembretes vinculados às etapas e datas definidas pela clínica, evitando retornos esquecidos.',funil:'Acompanhe as etapas de cada paciente para organizar os momentos de comunicação e retorno.'}
+  ],
+  [
+   {inteligencia:'Identifique os perfis de quem retorna e quais serviços geram recorrência para planejar ações de relacionamento.',campanhas:'Planeje ações para grupos da base a partir dos perfis de recorrência identificados.'},
+   {campanhas:'Envie ações de reativação a grupos de contatos já cadastrados que deixaram de negociar ou retornar.',automacao:'Programe os próximos contatos para manter a retomada organizada.',funil:'Identifique as oportunidades que não avançaram para organizar a reativação.'},
+   {automacao:'Programe mensagens de retorno no momento combinado para não depender da memória da equipe.',tarefas:'Agende as atividades de retorno e atribua responsáveis quando for necessário acompanhamento humano.'},
+   {campanhas:'Selecione grupos da sua base e prepare campanhas de retorno ou reativação para públicos específicos.',inteligencia:'Conheça a recorrência e o perfil de quem retorna para planejar ações mais relevantes.'}
+  ],
+  [
+   {anatomia:'Pergunte diretamente sobre os dados da clínica e obtenha respostas gerenciais sem ter de abrir e interpretar relatórios.'},
+   {diario:'Receba um relatório diário com os principais indicadores no WhatsApp, sem gastar tempo acessando o sistema.'},
+   {analise:'Com um clique, prepare o follow-up, a próxima tarefa e a mudança de etapa a partir da conversa; basta revisar e aprovar.',whatsapp:'O primeiro contato no WhatsApp cria automaticamente o cadastro e a oportunidade, eliminando a digitação repetida.'},
+   {automacao:'Programe atividades e mensagens de retorno para reduzir as rotinas repetitivas.',tarefas:'Defina responsáveis e prazos para que a equipe acompanhe o que precisa fazer sem depender de cobranças constantes.'}
+  ]
  ];
+ // A opção "todas" é uma síntese deliberada, não a soma cega dos antigos cartões.
+ const directAll=[
+  {analise:'Sua equipe prepara o follow-up, a próxima tarefa e a atualização da oportunidade com um clique e aprova as sugestões.',whatsapp:'O cadastro e a oportunidade nascem automaticamente da conversa no WhatsApp.',followup:'Mostre os acompanhamentos desatualizados em vermelho no próprio WhatsApp, sem outra lista de pendências.',tarefas:'Atribua responsáveis e prazos para organizar a execução da equipe.',funil:'Destaque as oportunidades que exigem atenção com etapas e cores configuráveis.'},
+  {whatsapp:'Cadastre o paciente e crie sua oportunidade automaticamente quando ele iniciar uma conversa.',automacao:'Programe mensagens e retornos nas datas definidas pela clínica.',analise:'A partir da conversa, prepare o acompanhamento, a próxima tarefa e a atualização da etapa para aprovação.',followup:'Identifique os acompanhamentos desatualizados no próprio WhatsApp, pelo nome em vermelho.'},
+  {funil:'Veja em quais etapas suas negociações estão paradas e organize as prioridades para avançar até a venda.',inteligencia:'Compare conversões e motivos de perda para identificar os obstáculos que precisam ser trabalhados.',followup:'Identifique as negociações com acompanhamento desatualizado no próprio WhatsApp.',analise:'Prepare o acompanhamento, a próxima tarefa e a movimentação de etapa com um clique e aprove as sugestões.',automacao:'Programe os retornos para retomar o contato com pacientes que ainda não fecharam.'},
+  {gestao:'Acompanhe vendas e conversão por profissional para identificar desvios de desempenho e orientar sua equipe.',relatorios:'Analise os resultados de períodos e profissionais específicos quando precisar investigar um indicador.',diario:'Receba os indicadores diariamente no WhatsApp, mesmo sem acessar o sistema.',anatomia:'Faça perguntas sobre os resultados e receba respostas gerenciais sem ler vários relatórios.',metas:'Defina metas de consultas e vendas e acompanhe quanto falta para alcançá-las.'},
+  {inteligencia:'Descubra quem compra, de quais regiões vem e quais canais geram vendas para direcionar conteúdo e tráfego pago ao público certo.',campanhas:'Use campanhas segmentadas para apresentar seus serviços a grupos de pessoas que já demonstraram interesse.',whatsapp:'Quando alguém chama pelo WhatsApp após ver sua campanha, a UNIC cria o cadastro e a oportunidade automaticamente para sua equipe negociar.',automacao:'Programe a próxima mensagem para quem demonstrou interesse, mas ainda não agendou, de acordo com as regras da clínica.'},
+  {inteligencia:'Compare preços, descontos, valores fechados, conversão e motivos de perda para orientar sua estratégia de precificação.',propostas:'Padronize a apresentação de valores e condições comerciais em todas as negociações.',anatomia:'Pergunte quais objeções de preço aparecem com mais frequência e receba uma análise baseada no histórico.'},
+  {funil:'Organize as etapas do pré e pós-procedimento e saiba em que ponto da jornada está cada paciente.',tarefas:'Defina responsáveis e prazos para as atividades da jornada e identifique o que está pendente.',automacao:'Programe lembretes e mensagens de retorno conforme as etapas e datas definidas pela clínica.'},
+  {inteligencia:'Identifique o perfil de quem retorna e quais serviços geram recorrência para orientar as ações de relacionamento.',campanhas:'Selecione grupos da sua base e prepare campanhas de retorno e reativação.',automacao:'Programe mensagens de retorno para manter contato na data prevista.',funil:'Identifique oportunidades que não avançaram e organize as etapas de relacionamento.',tarefas:'Distribua as atividades de retorno que exigem acompanhamento humano.'},
+  {anatomia:'Faça perguntas sobre os dados da clínica e receba respostas objetivas, sem analisar relatórios inteiros.',diario:'Receba diariamente os principais indicadores no WhatsApp sem precisar acessar o sistema.',analise:'Prepare os registros e a próxima ação a partir da conversa com um clique; sua equipe revisa e aprova.',whatsapp:'Crie contatos e oportunidades automaticamente, sem digitação repetida.',automacao:'Programe as rotinas e mensagens recorrentes para reduzir o trabalho manual.',tarefas:'Atribua prazos e responsáveis para reduzir o tempo gasto cobrando a equipe.'}
+ ];
+ function contextualBenefit(stageIndex,id,copy){
+  if(stageIndex===0&&id==='inteligencia')return 'À medida que sua clínica reunir dados, '+copy.charAt(0).toLowerCase()+copy.slice(1);
+  if(stageIndex===0&&id==='campanhas')return 'Conforme formar sua base de contatos, '+copy.charAt(0).toLowerCase()+copy.slice(1);
+  return copy;
+ }
+ function itemsFor(stageIndex,selection){
+  return Object.entries(selection).map(([id,copy])=>({id,...features[id],benefit:contextualBenefit(stageIndex,id,copy)}));
+ }
  function recommendAll(stageIndex,painIndex){
   const stage=stages[stageIndex],pain=pains[painIndex],branch=objectives[painIndex];
   if(!stage||!pain||!branch)throw new RangeError('Respostas inválidas');
-  const goals=branch.choices,coreIds=[...new Set(goals.flatMap(g=>g.core))];
-  const countCore=id=>goals.filter(g=>g.core.includes(id)).length;
-  const score=id=>.45*rank(stage.priority,id)+.55*rank(pain.priority,id);
-  const ids=coreIds.sort((a,b)=>Number(b===pain.primary)-Number(a===pain.primary)||countCore(b)-countCore(a)||score(b)-score(a));
-  const support=[...new Set(goals.flatMap(g=>g.support))].filter(id=>!ids.includes(id)).sort((a,b)=>score(b)-score(a));
-  while(ids.length<4&&support.length)ids.push(support.shift());
+  const goals=branch.choices,items=itemsFor(stageIndex,directAll[painIndex]),ids=items.map(i=>i.id);
   const labels=answerLabels([stageIndex,painIndex,goals.length]);
   const intelOrder=[...new Set([...(pain.intel??[]),...goals.flatMap(g=>g.intel??[]),...intelDefault])];
   const askOrder=[...new Set([...goals.flatMap(g=>g.ask??[]),...askDefault])].slice(0,4);
   return {all:true,title:allTitles[painIndex],stage:labels[0],pain:labels[1],goal:labels[2],selectedGoals:goals.map(g=>g.names[stageIndex]),
-   coverage:goals.map(g=>({goal:g.names[stageIndex],features:g.core.slice()})),
-   items:ids.map(id=>({...features[id],id,benefit:stageIndex===0&&id==='inteligencia'?'Conforme seu histórico crescer, '+(allBenefits[painIndex]?.[id]||features[id].benefit).replace(/^./,c=>c.toLowerCase()):allBenefits[painIndex]?.[id]||specialBenefits[painIndex]?.[id]||features[id].benefit})),
-   route:ids.map(id=>features[id].page),intelOrder,askOrder,journey:painIndex===6?'pre':painIndex===7?'pos':undefined};
+   coverage:goals.map((g,i)=>({goal:g.names[stageIndex],features:Object.keys(directGoals[painIndex][i]).filter(id=>ids.includes(id))})),
+   items,route:items.map(i=>i.page),intelOrder,askOrder,journey:painIndex===6?'pre':painIndex===7?'pos':undefined};
  }
  function recommend(stageIndex,painIndex,goalIndex){
   if(objectives[painIndex]&&goalIndex===objectives[painIndex].choices.length)return recommendAll(stageIndex,painIndex);
   const stage=stages[stageIndex],pain=pains[painIndex],goal=objectives[painIndex]?.choices[goalIndex];
   if(!stage||!pain||!goal)throw new RangeError('Respostas inválidas');
-  const score=id=>.38*rank(stage.priority,id)+.22*rank(pain.priority,id)+.40*rank(goal.support,id);
-  const ids=[...goal.core,...goal.support.slice().sort((a,b)=>score(b)-score(a)||goal.support.indexOf(a)-goal.support.indexOf(b)).slice(0,4-goal.core.length)];
   const labels=answerLabels([stageIndex,painIndex,goalIndex]);
   const intelOrder=[...new Set([...(goal.intel??pain.intel??[]),...intelDefault])];
-  const benefits={
-   ...(goal.benefit?{inteligencia:goal.benefit}:{}),
-   ...(painIndex===4&&goalIndex===0?{anatomia:'Pergunte sobre o perfil de quem compra na sua clínica e receba respostas com base no histórico.'}:{}),
-   ...(painIndex===4&&goalIndex===1?{relatorios:'Consulte os resultados comerciais em detalhe para complementar a análise das regiões que geram vendas.'}:{}),
-   ...(painIndex===4&&goalIndex===2?{gestao:'Acompanhe a evolução das vendas e a conversão para avaliar o resultado da aquisição.'}:{}),
-   ...(painIndex===4&&goalIndex===3?{whatsapp:'Ao receber um novo contato de campanha, a UNIC cria o cadastro e a oportunidade automaticamente.',followup:'Veja no WhatsApp quais negociações vindas do marketing precisam de atualização do follow-up.'}:{})
-  };
-  const benefitFor=id=>{
-   let copy=benefits[id]||specialBenefits[painIndex]?.[id]||features[id].benefit;
-   if(stageIndex===0&&id==='inteligencia')copy='Conforme seu histórico crescer, '+copy.charAt(0).toLowerCase()+copy.slice(1);
-   return copy;
-  };
+  const items=itemsFor(stageIndex,directGoals[painIndex][goalIndex]);
   return {title:goalTitles[painIndex][goalIndex],stage:labels[0],pain:labels[1],goal:labels[2],
-   items:ids.map(id=>({id,...features[id],benefit:benefitFor(id)})),
-   route:ids.map(id=>features[id].page),intelOrder,askOrder:[...new Set([...(goal.ask??[]),...askDefault])].slice(0,4),journey:goal.journey};
+   items,route:items.map(i=>i.page),intelOrder,askOrder:[...new Set([...(goal.ask??[]),...askDefault])].slice(0,4),journey:goal.journey};
  }
  return {features,stages,pains,objectives,phaseQuestions,question,answerLabels,recommend};
 
