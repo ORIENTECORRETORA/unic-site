@@ -198,3 +198,40 @@
 
 .recommendations-one{grid-template-columns:minmax(0,1fr);max-width:640px;margin-inline:auto}
 .recommendations-two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:780px;margin-inline:auto}
+
+/* LP-02.5 — finalização da experiência e distribuição geográfica. */
+.presentation-close{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;min-height:clamp(470px,66svh,740px);padding:34px 12px 46px}
+.presentation-close::before{content:"";position:absolute;z-index:-1;inset:5% 5%;background:radial-gradient(ellipse at 50% 43%,#ba815825 0%,#5f3f2911 38%,transparent 68%);pointer-events:none}
+.closing-brand{width:clamp(140px,17vw,225px);display:grid;place-items:center;filter:drop-shadow(0 0 26px #c8986240)}
+.closing-brand img{display:block;width:100%;height:auto}
+.closing-status{display:flex;gap:8px;align-items:center;color:#dfb48a;font-size:.86rem;letter-spacing:.025em}
+.closing-status span{display:grid;place-items:center;border:1px solid #d6a47870;width:24px;height:24px;border-radius:50%;font-size:.86rem}
+.presentation-close h2{font-weight:500;font-size:clamp(2.15rem,4.8vw,4.3rem);line-height:1.08;letter-spacing:-.05em;margin:0;max-width:870px;text-wrap:balance}
+.closing-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,560px);gap:12px;margin-top:12px}
+.closing-actions .button{width:100%;min-height:53px;margin:0;white-space:normal;text-align:center}
+.geo-result{padding:20px clamp(14px,2vw,24px)}
+.geo-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.geo-heading h3{margin:0 0 3px;font-size:clamp(1.04rem,1.75vw,1.4rem)}
+.geo-heading p{margin:0}
+.geo-total{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;gap:3px}
+.geo-total strong{font-size:clamp(1.6rem,3vw,2.3rem);font-weight:620;letter-spacing:-.045em;line-height:1;color:#e9bc92}
+.geo-total span{font-size:.7rem;color:#b8ac9f;white-space:nowrap}
+.geo-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(128px,.65fr);gap:clamp(12px,2vw,22px);align-items:center}
+.geo-map{display:flex;flex-direction:column;min-width:0;align-items:center;gap:4px}
+.geo-map img{display:block;width:100%;max-height:350px;aspect-ratio:1;object-fit:contain}
+.geo-key{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 11px;color:#bdb2a7;font-size:.64rem;line-height:1.4}
+.geo-key span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.geo-key i{width:10px;height:10px;display:block;border:1px solid #ddbb932d;border-radius:2px}
+.geo-scale{gap:3px!important}
+.geo-rank-head{display:flex;justify-content:space-between;gap:8px;color:#a99c90;font-size:.68rem;padding:0 0 6px;border-bottom:1px solid #ffffff14}
+.geo-rank-list{display:grid;gap:0}
+.geo-rank-row{display:grid;grid-template-columns:32px minmax(0,1fr) 30px;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #ffffff0a;font-size:.76rem}
+.geo-state{display:flex;align-items:center;gap:5px;color:#e3d3c3}
+.geo-state i{width:7px;height:7px;flex:none;border-radius:2px}
+.geo-state abbr{text-decoration:none}
+.geo-rank-bar{height:5px;background:#ffffff0d;border-radius:6px;overflow:hidden}
+.geo-rank-bar i{display:block;height:100%;border-radius:6px}
+.geo-rank-row strong{text-align:right;color:#e2c5a9;font-variant-numeric:tabular-nums;font-weight:600}
+.geo-source{margin:10px 0 0;color:#a89b90;font-size:.66rem;text-align:center}
+@media(max-width:700px){.presentation-close{gap:20px;min-height:calc(100svh - 185px);padding:30px 3px}.presentation-close h2{font-size:clamp(2rem,8vw,2.7rem)}.closing-break{display:none}.closing-actions{max-width:380px;grid-template-columns:1fr;gap:9px}.geo-result{padding:15px 12px}.geo-layout{grid-template-columns:1fr;gap:13px}.geo-map img{max-height:290px}.geo-rank-head{display:none}.geo-rank-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}.geo-rank-row{font-size:.75rem;padding:7px 0}.geo-heading h3{font-size:1rem}.geo-heading p{font-size:.73rem}}
+@media(max-width:350px){.geo-total span{font-size:.62rem}.geo-heading{gap:7px}.geo-rank-list{column-gap:10px}.geo-rank-row{gap:4px;grid-template-columns:28px minmax(0,1fr) 26px}}
