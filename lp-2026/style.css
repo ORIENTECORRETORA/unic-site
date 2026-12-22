@@ -15,12 +15,12 @@
 .binary-manifesto h1,.binary-manifesto h1.manifesto-two,.binary-manifesto .manifesto-beam{animation:none}
 .binary-manifesto h1.manifesto-two{visibility:hidden;color:var(--bronze)}
 .binary-manifesto h1.manifesto-two.phrase-visible{visibility:visible}
-.binary-manifesto .decode-word{display:inline-block;white-space:nowrap;vertical-align:baseline}
-.binary-manifesto .decode-cell{display:inline-grid;position:relative;vertical-align:baseline;overflow:hidden}
-.binary-manifesto .decode-base,.binary-manifesto .decode-glyph{display:block;grid-area:1/1;white-space:nowrap}
-.binary-manifesto .decode-base{visibility:hidden}
-.binary-manifesto .decode-glyph{position:absolute;inset:0;text-align:center;line-height:inherit}
-.binary-manifesto .decode-glyph.binary{color:#e6b68b;font-family:ui-monospace,Consolas,monospace;font-size:.82em;text-shadow:0 0 14px #c58d6080;animation:binary-slot .12s linear infinite}
+
+
+
+
+
+
 @keyframes binary-slot{0%{transform:translateY(-55%);opacity:.6}45%{transform:translateY(0);opacity:1}78%{transform:translateY(12%);opacity:.95}100%{transform:translateY(55%);opacity:.5}}
 .intro-loader{position:absolute;z-index:3;top:50%;left:50%;transform:translate(-50%,-50%);width:min(78%,360px);opacity:0;visibility:hidden;transition:opacity .35s,transform .35s;color:#f5d2af;font-family:ui-monospace,Consolas,monospace;font-size:14px;letter-spacing:.15em;pointer-events:none}
 .intro-loader.loader-visible{opacity:1;visibility:visible}
@@ -47,8 +47,8 @@
 @media(max-width:700px){.binary-manifesto h1{font-size:clamp(2rem,8vw,2.8rem);letter-spacing:-.045em}.intro-loader{font-size:12px}}
 
 /* Keep the binary montage legible and isolate the loading beat. */
-.binary-manifesto .decode-cell{min-inline-size:.50em}
-.binary-manifesto .decode-glyph.binary{font-size:.75em}
+
+
 .binary-manifesto .intro-copy-out[aria-hidden="true"],.binary-manifesto .intro-copy-out[aria-hidden="true"] *{visibility:hidden;opacity:0;transition:none}
 
 /* As três opções ficam juntas abaixo da órbita. */
@@ -174,3 +174,24 @@
 @media(max-width:370px){.conversion-actions{grid-template-columns:1fr}}
 
 .lp-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+
+
+/* LP-03 — individual, continuously rotating binary reels. Fixed geometry
+   throughout the animation: neither the letters nor the rows reflow. */
+.binary-manifesto .manifesto-copy{container-type:inline-size;}
+.binary-manifesto h1{font-size:clamp(1.125rem,5.5vw,4.6rem);font-size:clamp(1rem,7cqi,4.6rem);letter-spacing:-.025em;line-height:1.13;}
+.binary-manifesto .decode-line{display:flex;justify-content:center;align-items:flex-start;white-space:nowrap;height:1.13em;}
+.binary-manifesto .decode-space{flex:none;inline-size:.255em;}
+.binary-manifesto .decode-cell{position:relative;display:inline-grid;flex:none;min-inline-size:.44em;block-size:1.13em;overflow:hidden;vertical-align:top;}
+.binary-manifesto .decode-base{display:block;visibility:hidden;white-space:nowrap;line-height:1.13;}
+.binary-manifesto .decode-window,.binary-manifesto .decode-letter{position:absolute;inset:0;overflow:hidden;text-align:center;}
+.binary-manifesto .decode-window{transform:translateY(0);opacity:1;transition:transform .18s cubic-bezier(.4,0,.25,1),opacity .18s ease;}
+.binary-manifesto .decode-reel{height:400%;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));color:#e6b68b;font-family:ui-monospace,Consolas,monospace;font-size:.71em;font-weight:500;letter-spacing:0;text-shadow:0 0 12px #c58d6070;animation:unic-binary-reel var(--reel-speed,380ms) var(--reel-phase,0ms) linear infinite;will-change:transform;}
+.binary-manifesto .decode-digit{display:grid;place-items:center;line-height:1;}
+@keyframes unic-binary-reel{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+.binary-manifesto .decode-letter{line-height:1.13;white-space:nowrap;transform:translateY(-100%);opacity:0;transition:transform .22s cubic-bezier(.15,.8,.28,1),opacity .15s ease;will-change:transform;}
+.binary-manifesto .is-decoded .decode-window{transform:translateY(100%);opacity:0;}
+.binary-manifesto .is-decoded .decode-reel{animation-play-state:paused;}
+.binary-manifesto .is-decoded .decode-letter{transform:translateY(0);opacity:1;}
+.binary-manifesto h1.decoded .decode-window{visibility:hidden;}
+@media(prefers-reduced-motion:reduce){.binary-manifesto .decode-reel{animation:none}.binary-manifesto .decode-letter,.binary-manifesto .decode-window{transition:none}}

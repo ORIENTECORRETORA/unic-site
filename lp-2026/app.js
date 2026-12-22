@@ -35,61 +35,76 @@ state.page=p;if(previous!==p&&!resume){state.featureToggle=false;if(p==='whatsap
 function render(){cancelAnimationFrame(orbitFrame);clearTimeout(opTimer);document.querySelectorAll('.topbar nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===state.page));switch(state.page){case'inicio':hero();break;case'diagnostico':diagnosis();break;case'operacional':case'whatsapp':case'analise':operational();break;case'gestao':management();break;case'inteligencia':intelligence();break;case'anatomia':anatomia();break;case'contato':case'contratar':contact();break;default:featureDemo();break;}}
 /* Sequência de abertura recuperada da LP original UNIC:
    decodificação binária, carregamento e expansão orbital. */
-function prepareBinary(el){
- const phrase=el.textContent;
+// Fixed two-line composition, with a real vertical 0/1 reel for each character.
+function prepareBinary(el,lines,duration){
+ const phrase=lines.join(' ');
  el.setAttribute('aria-label',phrase);
  el.textContent='';
  const cells=[];
- phrase.split(' ').forEach((word,w)=>{
-   if(w)el.append(' ');
-   const group=document.createElement('span');group.className='decode-word';group.setAttribute('aria-hidden','true');
-   for(const c of word){
+ lines.forEach((line,lineIndex)=>{
+   const row=document.createElement('span');row.className='decode-line';row.setAttribute('aria-hidden','true');
+   for(const c of line){
+     if(c===' '){const gap=document.createElement('span');gap.className='decode-space';row.append(gap);continue}
+     const i=cells.length;
      const cell=document.createElement('span');cell.className='decode-cell';
      const base=document.createElement('span');base.className='decode-base';base.textContent=c;
-     const glyph=document.createElement('span');glyph.className='decode-glyph binary';glyph.textContent=Math.random()>.5?'1':'0';
-     cell.append(base,glyph);group.append(cell);cells.push({glyph,c});
+     const window=document.createElement('span');window.className='decode-window';
+     const reel=document.createElement('span');reel.className='decode-reel';
+     // Two identical pairs make the downward rotation seamless; offset each reel.
+     const first=(i+lineIndex)%2, speed=320+((i*37)%111);
+     reel.style.setProperty('--reel-speed',speed+'ms');
+     reel.style.setProperty('--reel-phase',-((i*73+lineIndex*37)%speed)+'ms');
+     for(let j=0;j<4;j++){const digit=document.createElement('span');digit.className='decode-digit';digit.textContent=String((first+j)%2);reel.append(digit)}
+     window.append(reel);
+     const letter=document.createElement('span');letter.className='decode-letter';letter.textContent=c;
+     cell.append(base,window,letter);row.append(cell);cells.push({cell,c,settled:false,at:0});
    }
-   el.append(group);
+   el.append(row);
  });
+ // Release each letter separately. A variation in the interval keeps the rhythm organic.
+ let position=0;
+ const positions=cells.map((_,i)=>(position+=33+(i*17)%31));
+ const firstStop=420,lastStop=duration-220,span=Math.max(1,positions.at(-1)-positions[0]);
+ cells.forEach((entry,i)=>{entry.at=firstStop+(lastStop-firstStop)*(positions[i]-positions[0])/span});
  return cells;
 }
-function decodeBinary(cells,elapsed,duration){
- const progress=Math.max(0,Math.min(1,elapsed/duration));
- cells.forEach(({glyph,c},i)=>{
-   const done=progress>=.15+.85*i/Math.max(1,cells.length-1)||progress===1;
-   glyph.textContent=done?c:Math.random()>.5?'1':'0';
-   glyph.classList.toggle('binary',!done);
- });
+function decodeBinary(cells,elapsed){
+ for(const entry of cells){
+   if(!entry.settled&&elapsed>=entry.at){
+     entry.settled=true;
+     entry.cell.classList.add('is-decoded');
+   }
+ }
 }
+// Keep the DOM and its line geometry intact even after the last glyph settles.
+function finishBinary(cells){decodeBinary(cells,Infinity)}
 function hero(){
  if(introSeen||reduced){heroUniverse(false);return}
  document.body.classList.add('intro-active');app.setAttribute('aria-live','off');
  app.innerHTML='<section class="manifesto binary-manifesto"><div class="manifesto-copy" id="intro-copy"><h1 id="phrase-one">Não adaptamos um sistema para a sua clínica.</h1><div class="manifesto-beam"></div><h1 id="phrase-two" class="bronze manifesto-two">Nós criamos um sistema único para você.</h1></div><div class="intro-loader" id="intro-loader" aria-hidden="true"><div class="load-label"><span>CARREGANDO</span><span id="load-percent">0%</span></div><div class="load-track" role="progressbar" aria-label="Carregando" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="load-fill"></i></div></div><div class="horizon"></div></section>';
  const one=document.getElementById('phrase-one'),two=document.getElementById('phrase-two'),copy=document.getElementById('intro-copy'),loader=document.getElementById('intro-loader'),fill=document.getElementById('load-fill'),percent=document.getElementById('load-percent'),track=loader.querySelector('.load-track');
- const cellsA=prepareBinary(one),cellsB=prepareBinary(two);
- const start=performance.now();let previousTick=-1,previousPhase=-1;
- // Mesmos tempos da apresentação original para leitura e decodificação.
+ const firstDuration=2400,secondStart=3800,secondDuration=2100,secondEnd=secondStart+secondDuration,
+       readEnd=7700,loaderStart=8200,loaderEnd=9300,collapseAt=9480,revealAt=9830;
+ const cellsA=prepareBinary(one,['Não adaptamos um sistema','para a sua clínica.'],firstDuration);
+ const cellsB=prepareBinary(two,['Nós criamos um sistema','único para você.'],secondDuration);
+ const start=performance.now();let previousPhase=-1;
  function frame(now){
    if(state.page!=='inicio'||!copy.isConnected)return;
    const t=now-start;
-   const phase=t<2500?0:t<5500?1:t<7400?2:t<10400?3:t<10900?4:t<12000?5:t<12180?6:t<12530?7:8;
-   const tick=Math.floor(t/100);
+   const phase=t<firstDuration?0:t<secondStart?1:t<secondEnd?2:t<readEnd?3:t<loaderStart?4:t<loaderEnd?5:t<collapseAt?6:t<revealAt?7:8;
    if(phase!==previousPhase){
-     if(phase>=1&&previousPhase<1){one.textContent=one.getAttribute('aria-label');one.classList.add('decoded');}
+     if(phase>=1&&previousPhase<1){finishBinary(cellsA);one.classList.add('decoded');}
      if(phase>=2)two.classList.add('phrase-visible');
-     if(phase>=3&&previousPhase<3){two.textContent=two.getAttribute('aria-label');two.classList.add('decoded');}
+     if(phase>=3&&previousPhase<3){finishBinary(cellsB);two.classList.add('decoded');}
      if(phase>=4)copy.classList.add('intro-copy-out');
      if(phase>=5){copy.setAttribute('aria-hidden','true');loader.classList.add('loader-visible');loader.setAttribute('aria-hidden','false')}
      if(phase>=7)loader.classList.add('loader-collapse');
      previousPhase=phase;
    }
-   if(tick!==previousTick){
-     if(phase===0)decodeBinary(cellsA,t,2500);
-     if(phase===2)decodeBinary(cellsB,t-5500,1900);
-     previousTick=tick;
-   }
+   if(phase===0)decodeBinary(cellsA,t);
+   if(phase===2)decodeBinary(cellsB,t-secondStart);
    if(phase>=5){
-     const p=Math.min(1,Math.max(0,(t-10900)/1100));const value=Math.round(p*100);
+     const p=Math.min(1,Math.max(0,(t-loaderStart)/(loaderEnd-loaderStart)));const value=Math.round(p*100);
      fill.style.width=(p*100)+'%';percent.textContent=value+'%';track.setAttribute('aria-valuenow',String(value));
    }
    if(phase===8){heroUniverse(true);return}
